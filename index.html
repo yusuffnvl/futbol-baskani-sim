@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Süper Lig ve Avrupa'nın 5 büyük liginde 114 kulüple başkanlık kariyeri yap, UEFA Şampiyonlar Ligi'nde kupaya yürü, kadronu kur ve transfer pazarlığı yönet." />
+  <meta name="theme-color" content="#050814" />
+  <title>Kulüp Başkanı 26/27 — Futbol Yönetim &amp; UCL Simülasyonu</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230B1530'/%3E%3Cstop offset='100%25' stop-color='%23050814'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4L56 14V32C56 47 45 57 32 61C19 57 8 47 8 32V14L32 4Z' fill='url(%23g)' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23f8fafc' stroke-width='2.5'/%3E%3Cpolygon points='32,23 39,28 36,36 28,36 25,28' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Desenli Arka Plan Katmanı -->
+  <div id="app-bg" aria-hidden="true">
+    <div class="bg-pattern"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+  </div>
+
+  <!-- Anlık Bildirim (Toast) Alanı -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================
+       EKRAN 1: BAŞLANGIÇ & KULÜP SEÇİM EKRANI
+       ========================================================= -->
+  <section id="start-screen" class="overlay-screen">
+    <div class="start-container">
+      <header class="start-hero">
+        <div class="hero-badge">SEZON 2026 / 2027 • 6 LİG • 114 KULÜP • UEFA ŞAMPİYONLAR LİGİ</div>
+        <h1 class="hero-title">KULÜP BAŞKANI</h1>
+        <p class="hero-subtitle">
+          Kulübünün anahtarını teslim al. Dizilişi kur, transfer masasında pazarlık yap, ekonomiyi ve krizi yönet, lig ve Şampiyonlar Ligi kupalarını müzene götür.
+        </p>
+      </header>
+
+      <!-- Kayıtlı Kariyer Kutusu -->
+      <div id="saved-career-card" class="glass-card saved-career-card hidden">
+        <div class="saved-career-info">
+          <div id="saved-club-badge" class="club-crest lg"></div>
+          <div>
+            <span class="badge-pill info">KAYITLI KARİYER BULUNDU</span>
+            <h2 id="saved-club-name">—</h2>
+            <p id="saved-career-meta" class="muted-text">—</p>
+          </div>
+        </div>
+        <div class="saved-career-actions">
+          <button id="btn-continue-career" class="btn btn-primary btn-lg">Kariyere Devam Et</button>
+          <button id="btn-delete-save-start" class="btn btn-danger-outline">Kaydı Sil</button>
+        </div>
+      </div>
+
+      <!-- Yeni Kariyer & Lig Sekmeleri -->
+      <div class="glass-card setup-panel">
+        <div class="setup-header">
+          <div>
+            <h2>Yeni Kariyer Başlat</h2>
+            <p class="muted-text">Bir lig seçip gerçek kadrolu kulübün başına geç veya kendi özel kulübünü kur.</p>
+          </div>
+          <div class="president-input-wrap">
+            <label for="president-name-input">Başkan Adı</label>
+            <input type="text" id="president-name-input" maxlength="28" value="Başkan" placeholder="Adın ve Soyadın" />
+          </div>
+        </div>
+
+        <!-- Lig Seçim Sekmeleri -->
+        <div id="setup-league-tabs" class="league-tabs" role="tablist"></div>
+
+        <!-- Hazır Kulüpler Izgarası -->
+        <div id="setup-club-grid" class="club-select-grid"></div>
+
+        <!-- Özel Kulüp Oluşturma Formu -->
+        <div id="custom-club-panel" class="custom-club-panel hidden">
+          <div class="custom-club-grid">
+            <div class="custom-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="custom-name">Kulüp Adı</label>
+                  <input type="text" id="custom-name" maxlength="26" placeholder="Örn: Boğaziçi SK" value="Anadolu Kartalları FK" />
+                </div>
+                <div class="form-group short-input">
+                  <label for="custom-short">Kısaltma (3 Harf)</label>
+                  <input type="text" id="custom-short" maxlength="3" placeholder="ANK" value="ANK" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="custom-color-1">Ana Forma Rengi</label>
+                  <div class="color-picker-wrap">
+                    <input type="color" id="custom-color-1" value="#e11d48" />
+                    <span id="custom-color-1-hex">#E11D48</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="custom-color-2">İkinci Renk</label>
+                  <div class="color-picker-wrap">
+                    <input type="color" id="custom-color-2" value="#f8fafc" />
+                    <span id="custom-color-2-hex">#F8FAFC</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="custom-league">Katılacağı Lig</label>
+                  <select id="custom-league"></select>
+                </div>
+                <div class="form-group">
+                  <label for="custom-tier">Başlangıç Seviyesi</label>
+                  <select id="custom-tier">
+                    <option value="low">Mütevazı Proje (OVR ~71 • 12 M€ Bütçe)</option>
+                    <option value="mid" selected>Orta Sıra İddialı (OVR ~76 • 35 M€ Bütçe)</option>
+                    <option value="high">Şampiyonluk Adayı (OVR ~81 • 85 M€ • UCL Bileti)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="custom-preview-box">
+              <span class="muted-text">CANLI ARMA ÖNİZLEME</span>
+              <div id="custom-crest-preview" class="club-crest xl"></div>
+              <h3 id="custom-name-preview">Anadolu Kartalları FK</h3>
+              <p id="custom-tier-preview" class="muted-text">Orta Sıra İddialı • 18 Oyunculuk Özel Kadro</p>
+              <button id="btn-create-custom-club" class="btn btn-primary btn-lg full-width">
+                Özel Kulübü Kur ve Başla
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seçilen Hazır Kulüp Alt Çubuğu -->
+        <div id="selected-club-bar" class="selected-club-bar hidden">
+          <div class="selected-club-summary">
+            <div id="selected-club-crest" class="club-crest md"></div>
+            <div>
+              <h3 id="selected-club-title">—</h3>
+              <p id="selected-club-desc" class="muted-text">—</p>
+            </div>
+          </div>
+          <button id="btn-start-career" class="btn btn-primary btn-lg">
+            Görevi Devral →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       EKRAN 2: DEVİR TESLİM & İLK BASIN TOPLANTISI
+       ========================================================= -->
+  <section id="press-screen" class="overlay-screen hidden">
+    <div class="press-container glass-card">
+      <div class="press-header">
+        <div id="press-club-crest" class="club-crest lg"></div>
+        <div>
+          <span class="badge-pill accent">DEVİR TESLİM &amp; İLK BASIN TOPLANTISI</span>
+          <h2 id="press-title">Hoş Geldin Başkan</h2>
+          <p id="press-subtitle" class="muted-text">—</p>
+        </div>
+      </div>
+
+      <div id="press-handover-grid" class="handover-grid"></div>
+
+      <div id="press-qa-box" class="press-qa-box">
+        <div class="press-progress">
+          <span id="press-step-label">Soru 1 / 3</span>
+          <div class="progress-track"><div id="press-progress-fill" class="progress-fill"></div></div>
+        </div>
+        <div class="press-reporter">
+          <span class="reporter-tag" id="press-reporter-tag">SPOR BASINI</span>
+          <p id="press-question-text" class="press-question">—</p>
+        </div>
+        <div id="press-options" class="press-options"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       EKRAN 3: ANA OYUN ARAYÜZÜ (3 KATMANLI SABİT YERLEŞİM)
+       ========================================================= -->
+  <div id="game-shell" class="hidden">
+
+    <!-- KATMAN 1: EN ÜST ÇUBUK (ÜST BAR) -->
+    <header id="top-bar">
+      <div class="top-bar-inner">
+        <div class="top-club-info" id="top-club-trigger" title="Ana Sayfaya Dön">
+          <div id="top-club-badge" class="club-crest sm"></div>
+          <div class="top-club-text">
+            <div class="top-club-name-row">
+              <strong id="top-club-name">—</strong>
+              <span id="top-transfer-window-pill" class="window-dot open" title="Transfer Dönemi Açık"></span>
+            </div>
+            <span id="top-date-info" class="top-date">Sezon 2026/27 • Hft 1</span>
+          </div>
+        </div>
+
+        <div class="top-metrics">
+          <div class="metric-pill budget" title="Kulüp Bütçesi / Kasa">
+            <span class="metric-label">BÜTÇE</span>
+            <strong id="top-budget">0.0 M€</strong>
+          </div>
+          <div class="metric-pill fans" title="Taraftar Desteği">
+            <span class="metric-label">TARAFTAR</span>
+            <strong id="top-fans">75%</strong>
+          </div>
+          <div class="metric-pill board" title="Yönetim Güvenoyu">
+            <span class="metric-label">YÖNETİM</span>
+            <strong id="top-board">75%</strong>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <div class="top-actions">
+          <button id="btn-sfx-toggle" class="icon-btn" title="Sesleri Kapat" aria-label="Sesleri Aç veya Kapat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
+          <button id="btn-notifications" class="icon-btn" title="Bildirimler" aria-label="Bildirimler">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span id="notif-badge" class="red-badge hidden">0</span>
+          </button>
+          <button id="btn-settings" class="icon-btn" title="Kayıt &amp; Ayarlar" aria-label="Kayıt ve Ayarlar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- KATMAN 2: ÜST ÇUBUĞUN HEMEN ALTI (İKİNCİ MENÜ ŞERİDİ) -->
+    <nav id="sub-nav" aria-label="Başkanlık Menüsü">
+      <div class="sub-nav-inner">
+        <button class="sub-nav-btn active" data-tab="home">Ana Sayfa</button>
+        <button class="sub-nav-btn" data-tab="league">Lig &amp; Fikstür</button>
+        <button class="sub-nav-btn" data-tab="ucl">
+          Şampiyonlar Ligi
+          <span id="ucl-badge" class="inline-badge hidden" style="background:#2563eb;">UCL</span>
+        </button>
+        <button class="sub-nav-btn" data-tab="finance">Finans &amp; Sponsorluk</button>
+        <button class="sub-nav-btn" data-tab="facilities">Tesisler &amp; Altyapı</button>
+        <button class="sub-nav-btn" data-tab="manager">Teknik Direktör</button>
+        <button class="sub-nav-btn" data-tab="media">
+          Medya &amp; Krizler
+          <span id="media-badge" class="inline-badge hidden">1</span>
+        </button>
+        <button class="sub-nav-btn" data-tab="social">
+          Sosyal Medya
+          <span id="social-badge" class="inline-badge hidden" style="background:#0ea5e9;">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ANA İÇERİK ALANI -->
+    <main id="main-content">
+      <section id="view-home" class="view-section active"></section>
+      <section id="view-league" class="view-section"></section>
+      <section id="view-ucl" class="view-section"></section>
+      <section id="view-finance" class="view-section"></section>
+      <section id="view-facilities" class="view-section"></section>
+      <section id="view-manager" class="view-section"></section>
+      <section id="view-media" class="view-section"></section>
+      <section id="view-social" class="view-section"></section>
+      <section id="view-squad" class="view-section"></section>
+      <section id="view-match" class="view-section"></section>
+      <section id="view-transfers" class="view-section"></section>
+    </main>
+
+    <!-- KATMAN 3: EN ALT ÇUBUK (SABİT ALT NAVİGASYON) -->
+    <nav id="bottom-nav" aria-label="Ana Oyun Kontrolleri">
+      <div class="bottom-nav-inner">
+        <button class="bottom-nav-btn" data-tab="squad">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Takımım</span>
+        </button>
+
+        <button class="bottom-nav-btn match-main-btn" data-tab="match">
+          <div class="match-btn-orb">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="12,7 16,10 14.5,15 9.5,15 8,10"></polygon>
+              <line x1="12" y1="2" x2="12" y2="7"></line>
+              <line x1="21.5" y1="9" x2="16" y2="10"></line>
+              <line x1="18" y1="20" x2="14.5" y2="15"></line>
+              <line x1="6" y1="20" x2="9.5" y2="15"></line>
+              <line x1="2.5" y1="9" x2="8" y2="10"></line>
+            </svg>
+          </div>
+          <span>Maç</span>
+        </button>
+
+        <button class="bottom-nav-btn" data-tab="transfers">
+          <div class="icon-wrap-rel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span id="transfer-badge" class="red-badge hidden">0</span>
+          </div>
+          <span>Transferler</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- BİLDİRİMLER ÇEKMECESİ -->
+  <div id="drawer-backdrop" class="backdrop hidden"></div>
+  <aside id="notif-drawer" class="drawer hidden" aria-label="Bildirimler Paneli">
+    <div class="drawer-header">
+      <div>
+        <h3>Bildirimler &amp; Son Dakika</h3>
+        <span class="muted-text" id="notif-count-text">0 bildirim</span>
+      </div>
+      <div class="drawer-header-actions">
+        <button id="btn-mark-all-read" class="btn btn-sm btn-ghost">Tümünü Oku</button>
+        <button id="btn-close-drawer" class="icon-btn sm" aria-label="Kapat">✕</button>
+      </div>
+    </div>
+    <div class="drawer-filters" id="notif-filters">
+      <button class="filter-chip active" data-filter="all">Tümü</button>
+      <button class="filter-chip" data-filter="offer">Teklifler</button>
+      <button class="filter-chip" data-filter="transfer">YZ Transferler</button>
+      <button class="filter-chip" data-filter="club">Kulüp &amp; UCL</button>
+    </div>
+    <div id="notif-list" class="drawer-body"></div>
+  </aside>
+
+  <!-- GENEL MODAL PENCERESİ -->
+  <div id="modal-backdrop" class="backdrop hidden"></div>
+  <div id="game-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h3 id="modal-title">—</h3>
+        <button id="btn-close-modal" class="icon-btn sm" aria-label="Kapat">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- KLASİK SIRALI SCRIPT YÜKLEME (ES MODULE YOK - CORS HATASIZ) -->
+  <script src="./js/leagues/super_lig.js"></script>
+  <script src="./js/leagues/premier_league.js"></script>
+  <script src="./js/leagues/la_liga.js"></script>
+  <script src="./js/leagues/serie_a.js"></script>
+  <script src="./js/leagues/bundesliga.js"></script>
+  <script src="./js/leagues/ligue_1.js"></script>
+  <script src="./js/data.js"></script>
+  <script src="./js/ai.js"></script>
+  <script src="./js/ucl.js"></script>
+  <script src="./js/negotiation.js"></script>
+  <script src="./js/sfx.js"></script>
+  <script src="./js/social.js"></script>
+  <script src="./js/events.js"></script>
+  <script src="./js/lockerroom.js"></script>
+  <script src="./js/game.js"></script>
+</body>
+</html>
